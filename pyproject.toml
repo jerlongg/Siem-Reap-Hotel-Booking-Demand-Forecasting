@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "siem-reap-hotel-forecasting"
+version = "0.1.0"
+description = "Time-series analysis and forecasting of hotel bookings in Siem Reap"
+requires-python = ">=3.10"
+dependencies = [
+    "pandas",
+    "numpy",
+    "matplotlib",
+    "seaborn",
+    "statsmodels",
+    "scipy",
+    "scikit-learn",
+    "jupyter",
+]
+
+[tool.setuptools]
+packages = []

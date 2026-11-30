@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Forecasting Hotel Demand in Siem Reap — Group 8</title>
+<style>
+  :root{
+    --paper:#fbfaf7;
+    --ink:#101828;
+    --muted:#5d6673;
+    --line:#e5e0d5;
+    --line-strong:#cfc8b8;
+    --accent:#0f766e;
+    --accent-2:#b45309;
+    --soft:#f3efe7;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:#0f1419;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+  body{overflow:hidden;}
+  button{font-family:inherit;}
+
+  #deck{position:relative;width:100vw;height:100vh;overflow:hidden;background:#0f1419;}
+  .slide{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .28s ease,transform .28s ease,visibility .28s;padding:2vh 2vw;}
+  .slide.active{opacity:1;visibility:visible;transform:none;z-index:2;}
+  .stage{width:1280px;height:720px;background:var(--paper);padding:50px 62px 30px;transform:scale(var(--scale,1));transform-origin:center center;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+  .stage:before{content:"";position:absolute;left:62px;right:62px;top:0;height:2px;background:var(--accent);}
+  .cover .stage{
+    background:
+      radial-gradient(circle at 88% 16%, rgba(15,118,110,.20), rgba(15,118,110,0) 38%),
+      linear-gradient(135deg,#fbfaf7 0%,#f4f1e8 52%,#e9f2ee 100%);
+  }
+  .cover .stage:after{
+    content:"";position:absolute;right:18px;bottom:18px;width:380px;height:380px;border-radius:50%;
+    background:rgba(15,118,110,.09);z-index:0;
+  }
+  .cover .stage:before{height:4px;background:linear-gradient(90deg,var(--accent) 0%,#2dd4bf 62%,#d6b36a 100%);}
+
+  .eyebrow{font-size:10.5px;letter-spacing:.19em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+  .eyebrow:before{content:"";width:6px;height:6px;background:var(--accent);display:inline-block;flex:0 0 auto;}
+  .slide-head{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-bottom:14px;}
+  .slide-no{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#9a9283;font-weight:700;white-space:nowrap;padding-top:6px;}
+  h1,h2,h3,p{margin:0;}
+  h1{font-size:66px;line-height:1.02;letter-spacing:-.045em;font-weight:800;color:var(--ink);}
+  h2{font-size:36px;line-height:1.1;letter-spacing:-.028em;font-weight:780;color:var(--ink);max-width:1030px;}
+  h3{font-size:15px;line-height:1.2;letter-spacing:-.01em;font-weight:760;color:var(--ink);}
+  .lede{font-size:15.5px;line-height:1.45;color:var(--muted);max-width:980px;margin-top:9px;}
+  .small{font-size:12px;line-height:1.4;color:var(--muted);}
+  .tiny{font-size:10.5px;line-height:1.35;color:#8a8173;}
+  .rule{height:1px;background:var(--line);margin:0 0 22px;}
+
+  .cols{display:grid;grid-template-columns:1.12fr .88fr;gap:38px;align-items:start;}
+  .cols.even{grid-template-columns:1fr 1fr;}
+  .cols.wide-left{grid-template-columns:1.32fr .68fr;}
+  .cols.wide-right{grid-template-columns:.72fr 1.28fr;}
+  .stack{display:flex;flex-direction:column;gap:14px;}
+  .spacer{flex:1;}
+
+  .figure{display:flex;flex-direction:column;gap:6px;}
+  .figure img{width:100%;height:auto;display:block;}
+  .figure.tight img{max-height:360px;object-fit:contain;}
+  .caption{font-size:10.5px;line-height:1.35;color:var(--muted);margin-top:2px;}
+
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th,td{text-align:left;padding:7px 7px;border-bottom:1px solid var(--line);vertical-align:top;}
+  th{font-size:9.5px;text-transform:uppercase;letter-spacing:.11em;color:#8a8173;font-weight:800;border-bottom:1px solid var(--line-strong);}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;}
+  tr.highlight td{background:#f0f5f3;font-weight:750;}
+  tr.total td{border-top:1px solid var(--ink);font-weight:800;}
+  .table-note{font-size:10.5px;line-height:1.35;color:var(--muted);margin-top:6px;}
+
+  .kpis{display:grid;grid-template-columns:repeat(2,1fr);gap:20px 30px;}
+  .kpi .v{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.035em;color:var(--ink);}
+  .kpi .v.accent{color:var(--accent);}
+  .kpi .v.warn{color:var(--accent-2);}
+  .kpi .l{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:#8a8173;font-weight:800;margin-top:6px;}
+  .kpi .s{font-size:11px;line-height:1.3;color:var(--muted);margin-top:4px;}
+
+  .note{border-left:2px solid var(--accent);padding:2px 0 2px 14px;font-size:13.5px;line-height:1.45;color:var(--ink);}
+  .note.warn{border-left-color:var(--accent-2);}
+  .note p{margin:0;}
+  .note strong{font-weight:800;}
+
+  .list{display:flex;flex-direction:column;gap:9px;}
+  .item{display:flex;gap:10px;align-items:flex-start;font-size:13.5px;line-height:1.38;color:#273447;}
+  .item .n{flex:0 0 auto;width:17px;color:var(--accent);font-weight:800;font-size:11px;padding-top:2px;}
+  .item .body strong{color:var(--ink);font-weight:780;}
+
+  .block{border-top:1px solid var(--line);padding-top:10px;}
+  .block h3{margin-bottom:5px;}
+  .block p{font-size:13px;line-height:1.4;color:var(--muted);}
+
+  .takeaway{margin-top:auto;border-top:1px solid var(--line);padding-top:12px;font-size:13px;line-height:1.4;color:var(--muted);}
+  .takeaway strong{color:var(--ink);font-weight:800;}
+  .footer{margin-top:12px;display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.07em;text-transform:uppercase;color:#9a9283;font-weight:700;}
+
+  .cover .stage{justify-content:flex-start;}
+  .cover h1{margin-top:10px;}
+  .cover-sub{font-size:18px;line-height:1.4;color:var(--muted);margin-top:14px;}
+  .cover-question{max-width:720px;margin-top:30px;border-left:2px solid var(--accent);padding-left:16px;font-size:18px;line-height:1.4;color:var(--ink);font-weight:600;}
+  .cover-question .q{display:block;font-size:10px;letter-spacing:.17em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:6px;}
+  .cover-meta{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;border-top:1px solid var(--line);padding-top:12px;}
+  .cover .stage > *{position:relative;z-index:1;}
+
+  .toc{display:flex;flex-direction:column;}
+  .toc-row{display:grid;grid-template-columns:42px 1fr 88px;gap:16px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);}
+  .toc-row .num{font-size:11px;letter-spacing:.1em;color:var(--accent);font-weight:800;}
+  .toc-row .name{font-size:16px;line-height:1.25;color:var(--ink);font-weight:620;}
+  .toc-row .pages{font-size:11px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;}
+  .toc-row.appendix .name{color:var(--muted);font-weight:520;}
+
+  .timeline{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:14px;}
+  .timeline div{padding:10px 14px;border-right:1px solid var(--line);}
+  .timeline div:last-child{border-right:none;}
+  .timeline .k{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:#8a8173;font-weight:800;}
+  .timeline .v{font-size:12.5px;color:var(--ink);margin-top:3px;}
+
+  .notes{display:none;}
+
+  /* UI */
+  .hud{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;align-items:center;gap:14px;padding:9px 17px;color:rgba(255,255,255,.55);font-size:10px;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(to top,rgba(0,0,0,.5),rgba(0,0,0,0));}
+  .hud .brand{font-weight:800;color:rgba(255,255,255,.75);}
+  .hud .progress{flex:1;height:2px;background:rgba(255,255,255,.16);border-radius:99px;overflow:hidden;}
+  .hud .progress span{display:block;height:100%;width:0;background:#d6b36a;transition:width .22s ease;}
+  .hud .counter{font-variant-numeric:tabular-nums;color:rgba(255,255,255,.75);font-weight:800;}
+  .hud button{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.75);border-radius:999px;padding:5px 9px;font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;cursor:pointer;}
+  .hud button:hover{background:rgba(255,255,255,.14);}
+  .nav-btn{position:fixed;top:50%;z-index:21;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:rgba(255,255,255,.7);font-size:20px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .nav-btn:hover{background:rgba(255,255,255,.14);}
+  .nav-btn.prev{left:12px;}
+  .nav-btn.next{right:12px;}
+  .notes-panel{position:fixed;left:22px;right:22px;bottom:55px;z-index:30;max-height:34vh;overflow:auto;background:#0d1b2a;color:#dbe7f3;border:1px solid rgba(255,255,255,.14);padding:13px 17px;display:none;}
+  .notes-panel.open{display:block;}
+  .notes-panel .notes-head{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#d6b36a;font-weight:900;margin-bottom:6px;}
+  .notes-panel .notes-body{font-size:12px;line-height:1.5;color:#dbe7f3;}
+  .notes-panel .notes-body p{margin:0 0 5px;}
+  .notes-panel .notes-body strong{color:#fff;}
+  .keyboard{position:fixed;right:16px;bottom:48px;z-index:19;color:rgba(255,255,255,.38);font-size:9px;letter-spacing:.08em;text-transform:uppercase;}
+
+  @media print{
+    @page{size:13.333in 7.5in;margin:0;}
+    html,body{background:#fff;overflow:visible;}
+    #deck{background:#fff;width:auto;height:auto;overflow:visible;}
+    .slide{position:relative;inset:auto;opacity:1!important;visibility:visible!important;transform:none!important;display:flex!important;width:13.333in;height:7.5in;padding:0;page-break-after:always;break-after:page;background:#fff;}
+    .slide:last-child{page-break-after:auto;break-after:auto;}
+    .stage{transform:none!important;width:13.333in;height:7.5in;}
+    .hud,.nav-btn,.notes-panel,.keyboard{display:none!important;}
+    .notes{display:none!important;}
+  }
+</style>
+</head>
+<body>
+<div id="deck">
+
+  <!-- 1 COVER -->
+  <section class="slide cover active">
+    <div class="stage">
+      <div class="eyebrow">Final project · Time series forecasting</div>
+      <h1>Forecasting Hotel<br>Demand in Siem Reap</h1>
+      <p class="cover-sub">Monthly room-night bookings for 2025 · Four hotels · Forecast origin: end-2024</p>
+      <div class="cover-question"><span class="q">The question we answer</span>Which monthly path should the company plan for 2025 — and which information can it legitimately use?</div>
+      <div class="spacer"></div>
+      <div class="cover-meta">
+        <div style="display:flex;align-items:center;gap:9px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:10px;font-weight:900;letter-spacing:.04em;">08</span><span><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:900;display:block;">Group 8</span><span class="tiny" style="display:block;margin-top:3px;">30 November 2026 · 15-minute presentation</span></span></div>
+        <div class="tiny" style="text-align:right;">Data: 156 monthly observations, 2013–2025<br>Target: confirmed room-nights booked</div>
+      </div>
+      <div class="notes"><p><strong>Timing: 0:15.</strong> Good morning. We are Group 8. The company manages four hotels in Siem Reap and needs a monthly room-night forecast for 2025 to support staffing, maintenance, marketing, and rate decisions.</p><p>Our question is not just “what is the number?” It is “which monthly path can we defend, using information that is actually available at the end of 2024?”</p><p><strong>Transition:</strong> Here is the route through the analysis.</p></div>
+    </div>
+  </section>
+
+  <!-- 2 CONTENTS -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Contents</div><h2>From evidence to a defensible forecast</h2></div><div class="slide-no">02 / 19</div></div>
+      <div class="rule"></div>
+      <div class="cols wide-right">
+        <div class="stack">
+          <p class="lede">The deck moves from the business question to the evidence, then to the models, the forecast, and the decisions it supports.</p>
+          <div class="note" style="margin-top:10px;"><p><strong>One narrative:</strong> demand is trend-dominated; the strongest correlations are unavailable at the origin; a small set of planned drivers improves the forecast; the remaining uncertainty is real and should be reported.</p></div>
+        </div>
+        <div class="toc">
+          <div class="toc-row"><div class="num">01</div><div class="name">Context and information set</div><div class="pages">3–4</div></div>
+          <div class="toc-row"><div class="num">02</div><div class="name">Evidence from the data</div><div class="pages">5–9</div></div>
+          <div class="toc-row"><div class="num">03</div><div class="name">Evaluation design and baselines</div><div class="pages">10–11</div></div>
+          <div class="toc-row"><div class="num">04</div><div class="name">Non-stationary models</div><div class="pages">12–16</div></div>
+          <div class="toc-row"><div class="num">05</div><div class="name">Forecast and decisions</div><div class="pages">17–19</div></div>
+          <div class="toc-row appendix"><div class="num">A</div><div class="name">Appendix: tables, diagnostics, leakage, scenarios</div><div class="pages">A1–A6</div></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>15 minutes:</strong> the main talk is slides 1–19; appendix slides are for questions.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Contents</span></div>
+      <div class="notes"><p><strong>Timing: 0:15.</strong> This is the route: context, evidence, evaluation, models, and decisions. The appendix holds the full tables and diagnostics for Q&amp;A.</p><p><strong>Transition:</strong> Start with why the forecast matters.</p></div>
+    </div>
+  </section>
+
+  <!-- 3 BUSINESS PROBLEM -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Context</div><h2>A forecast is a plan, not a number</h2></div><div class="slide-no">03 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">Four decisions depend on the monthly path. Each has a different cost of error, so the forecast must be both accurate and transparent about uncertainty.</p>
+      <div class="cols" style="margin-top:22px;">
+        <table>
+          <thead><tr><th>Decision</th><th>What it needs</th><th>Cost of error</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Staffing &amp; training</strong></td><td>Peak headcount, training calendar</td><td>Understaffing, overtime, service quality</td></tr>
+            <tr><td><strong>Maintenance</strong></td><td>Low-season room closures</td><td>Lost room revenue in peak months</td></tr>
+            <tr><td><strong>Marketing</strong></td><td>Budget timing across campaigns</td><td>Wasted spend or missed demand</td></tr>
+            <tr><td><strong>Rate &amp; discount</strong></td><td>Rate fences, planned discounts</td><td>Margin loss or empty rooms</td></tr>
+          </tbody>
+        </table>
+        <div class="stack">
+          <div class="block"><h3>What a useful forecast must do</h3><p>Beat a simple benchmark, use only information available at the origin, and quantify the uncertainty around the path.</p></div>
+          <div class="block"><h3>Why monthly, not annual</h3><p>An annual total hides the November–December peak and the June–July trough — exactly where staffing and maintenance decisions are made.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Output:</strong> a monthly distribution for 2025, not a single annual number.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Forecast origin: end-2024 · horizon: 12 months</span></div>
+      <div class="notes"><p><strong>Timing: 0:40.</strong> Staffing needs peak headcount; maintenance needs low-season closures; marketing needs budget timing; rates need fences. Each decision has a different cost of being wrong.</p><p>The output is a monthly path with intervals, not just an annual total.</p><p><strong>Transition:</strong> But which information can actually be used?</p></div>
+    </div>
+  </section>
+
+  <!-- 4 INFORMATION SET -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Forecast-time availability</div><h2>What is known at the forecast origin?</h2></div><div class="slide-no">04 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">Availability is the first filter. Correlation comes later. A variable that is realized during the month cannot explain a forecast made before the month starts.</p>
+      <div class="cols even" style="margin-top:20px;">
+        <div class="stack">
+          <div class="block"><h3>Known · planned</h3><p>Marketing budget · planned discount · event days · ad impressions · shuttle trips · maintenance · published rate · training hours</p><p class="small" style="margin-top:6px;color:var(--accent);font-weight:750;">Usable in the 2025 forecast</p></div>
+          <div class="block"><h3>Not known · observed</h3><p>Website sessions · visitor arrivals · rainfall · review score · competitor rate</p><p class="small" style="margin-top:6px;color:var(--accent-2);font-weight:750;">Realized during the month</p></div>
+        </div>
+        <div class="stack">
+          <div class="block"><h3>Target</h3><p>Room-nights booked across the four hotels. This is the object we are forecasting; it is not known at the origin.</p></div>
+          <div class="note warn"><p><strong>The leakage trap:</strong> website sessions correlate 0.975 with bookings, and visitor arrivals 0.925. But both happen during the month. Using 2025 sessions would be a nowcast with the answer — not a forecast.</p></div>
+        </div>
+      </div>
+      <div class="timeline">
+        <div><div class="k">2013–2024</div><div class="v">History available for training</div></div>
+        <div><div class="k">End-2024</div><div class="v">Forecast origin; 2025 plans known</div></div>
+        <div><div class="k">2025</div><div class="v">Monthly target; observed indicators unknown</div></div>
+      </div>
+      <div class="takeaway"><strong>Main model:</strong> planned predictors only. Observed indicators stay in the EDA and the leakage appendix.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Only planned variables enter the main model</span></div>
+      <div class="notes"><p><strong>Timing: 1:00.</strong> Eight planned columns are available from plans; five observed columns are realized during the month. The strongest correlations in the data are with observed variables.</p><p>We deliberately exclude them from the main model. Using them would make the backtest look clever while making the forecast impossible to implement.</p><p><strong>Transition:</strong> With that filter in place, what does the data set look like?</p></div>
+    </div>
+  </section>
+
+  <!-- 5 DATA QUALITY -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Data audit</div><h2>The panel is complete — but 2025 plans are a mild extrapolation</h2></div><div class="slide-no">05 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">Before modelling, we check the structure: rows, dates, frequency, missingness, duplicates, ranges, and whether the 2025 plan values sit inside the historical range.</p>
+      <div class="cols" style="margin-top:18px;">
+        <div class="kpis">
+          <div class="kpi"><div class="v">156</div><div class="l">Monthly observations</div><div class="s">January 2013 – December 2025</div></div>
+          <div class="kpi"><div class="v">15</div><div class="l">Columns</div><div class="s">Target + 13 predictors + calendar</div></div>
+          <div class="kpi"><div class="v">0</div><div class="l">Missing values / gaps</div><div class="s">No duplicates; monthly frequency</div></div>
+          <div class="kpi"><div class="v">3.8k–9.1k</div><div class="l">Target range</div><div class="s">Room-nights per month</div></div>
+        </div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Check</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td>Frequency</td><td>Monthly, no gaps</td></tr>
+              <tr><td>Duplicates</td><td>0</td></tr>
+              <tr><td>Target outliers</td><td>2015-05, 2021-12; investigated, not removed</td></tr>
+              <tr><td>2025 plan max</td><td>Marketing, ad impressions, published rate slightly above history</td></tr>
+            </tbody>
+          </table>
+          <div class="note warn" style="font-size:12.5px;"><p>The plan extrapolation is small but real: a SARIMAX forecast assumes those 2025 values are accurate. This belongs in the limitations, not hidden in the appendix.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Preparation:</strong> no imputation needed; keep all observations; flag plan extrapolation and outlier sensitivity.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Data audit</span></div>
+      <div class="notes"><p><strong>Timing: 0:35.</strong> The panel is complete: 156 months, no gaps, no duplicates. The target ranges from 3,798 to 9,143 room-nights.</p><p>A few 2025 plan values are slightly outside the historical range. That is a mild extrapolation risk for the SARIMAX model, and we flag it.</p><p><strong>Transition:</strong> Now the shape of demand.</p></div>
+    </div>
+  </section>
+
+  <!-- 6 TREND -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">EDA · trend and structure</div><h2>Demand is trend-dominated, with a structural break</h2></div><div class="slide-no">06 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">The series is not mean-reverting around a constant. It declines to 2017, grows from 2018, and accelerates after 2020. A single linear trend is the wrong baseline.</p>
+      <div class="cols" style="margin-top:16px;">
+        <div class="figure"><img src="figures/05_structural_break.png" alt="Segmented trend fit with a break at 2018"><div class="caption">Log target with a segmented trend and monthly dummies; break at 2018 for illustration.</div></div>
+        <div class="stack">
+          <div class="kpis">
+            <div class="kpi"><div class="v">156</div><div class="l">Observations</div><div class="s">2013–2025</div></div>
+            <div class="kpi"><div class="v">~10%</div><div class="l">Growth in 2024–25</div><div class="s">Annual log growth</div></div>
+            <div class="kpi"><div class="v">2017–18</div><div class="l">Structural break</div><div class="s">Growth regime shifts</div></div>
+            <div class="kpi"><div class="v warn">15–16%</div><div class="l">Linear-trend error</div><div class="s">Underforecast 2024–25</div></div>
+          </div>
+          <div class="note"><p>The recent growth regime, not the full-sample average, is the relevant baseline. That is why the model uses first differencing plus a drift term.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Modelling choice:</strong> first difference + drift; test a post-2018 training window as a robustness check.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Trend is the dominant feature</span></div>
+      <div class="notes"><p><strong>Timing: 0:50.</strong> The series declined to 2017, then grew, with a faster regime after 2020. A single linear trend misses 2024–25 by 15–16%.</p><p>That is why we use first differencing plus drift, and why we test a post-2018 training window. The break is a model-selection issue, not a data-cleaning issue.</p><p><strong>Transition:</strong> Around that trend sits a stable seasonal shape.</p></div>
+    </div>
+  </section>
+
+  <!-- 7 SEASONALITY -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">EDA · seasonality</div><h2>Seasonality is real, but modest and stable</h2></div><div class="slide-no">07 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">Seasonality explains the shape around the trend, not the growth path. The pattern is similar across eras, and its amplitude grows with the level.</p>
+      <div class="cols" style="margin-top:16px;">
+        <div class="figure"><img src="figures/03_seasonal_profile.png" alt="Monthly distribution of room-nights"><div class="caption">Monthly distribution; the line is the monthly mean.</div></div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Month</th><th class="num">Factor vs year mean</th></tr></thead>
+            <tbody>
+              <tr><td>November</td><td class="num">+8.7%</td></tr>
+              <tr><td>December</td><td class="num">+9.1%</td></tr>
+              <tr><td>June</td><td class="num">−6.3%</td></tr>
+              <tr><td>July</td><td class="num">−9.9%</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><p>Peak-to-trough range is about <strong>21%</strong> of the annual mean. The shape is stable across 2013–16, 2017–20, and 2021–25 — and it is multiplicative, supporting a log target.</p></div>
+          <div class="small">Stable seasonality can be over-differenced: compare D=0 and D=1 in rolling CV.</div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Modelling choice:</strong> seasonal period 12; log target as the main specification; compare D=0 and D=1.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Stable seasonal shape · multiplicative</span></div>
+      <div class="notes"><p><strong>Timing: 0:40.</strong> November and December are about 9% above the annual average; July is about 10% below. The shape is stable, so seasonal naive repeats last year but misses growth.</p><p>We use seasonality as a shape, not as the main driver. The log transform is natural because the amplitude grows with the level.</p><p><strong>Transition:</strong> The correlations are where the data become misleading.</p></div>
+    </div>
+  </section>
+
+  <!-- 8 ASSOCIATIONS -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">EDA · associations</div><h2>Raw correlations are mostly a shared trend</h2></div><div class="slide-no">08 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">A raw correlation heatmap is dominated by the trend. We compare levels, detrended values, and first differences to separate genuine short-run co-movement from spurious association.</p>
+      <div class="cols" style="margin-top:14px;">
+        <div class="figure"><img src="figures/08_correlation_comparison.png" alt="Correlation with bookings: raw vs detrended vs differenced"><div class="caption">Correlation with bookings at raw level, after linear detrending, and in first differences.</div></div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Relationship</th><th class="num">Raw</th><th class="num">Detr.</th><th class="num">Diff.</th></tr></thead>
+            <tbody>
+              <tr><td>Website sessions</td><td class="num">0.975</td><td class="num">0.927</td><td class="num">0.617</td></tr>
+              <tr><td>Visitor arrivals</td><td class="num">0.925</td><td class="num">0.810</td><td class="num">0.337</td></tr>
+              <tr><td>Published rate</td><td class="num">0.824</td><td class="num">0.268</td><td class="num">0.171</td></tr>
+              <tr class="highlight"><td>Planned discount</td><td class="num">0.062</td><td class="num">0.046</td><td class="num">0.683</td></tr>
+            </tbody>
+          </table>
+          <div class="note warn" style="font-size:12.5px;"><p><strong>Informative:</strong> discount/event co-movement in differences. <strong>Misleading:</strong> website sessions, arrivals, competitor rate, published rate — mostly trend or unavailable.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Interpretation:</strong> availability first; detrend before trusting; the discount signal is real but likely endogenous.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Correlation is not availability — or causality</span></div>
+      <div class="notes"><p><strong>Timing: 1:00.</strong> The raw heatmap says website sessions are the best predictor. After detrending, the relationship remains strong, but the variable is unavailable at the origin.</p><p>Published rate looks strong in levels but collapses after detrending. Discount is the opposite: weak in levels, strong in differences, because it is scheduled around high-demand festival months. Informative, but endogenous.</p><p><strong>Transition:</strong> Some planned variables are also redundant.</p></div>
+    </div>
+  </section>
+
+  <!-- 9 REDUNDANCY -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">EDA · redundancy</div><h2>Two planned variables are the same variable</h2></div><div class="slide-no">09 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">Event days and festival shuttle trips are perfectly collinear. Marketing and ad impressions are almost as redundant. Including both makes coefficients unstable and interpretation misleading.</p>
+      <div class="cols wide-right" style="margin-top:18px;">
+        <div class="figure"><img src="figures/10_planned_correlation.png" alt="Correlation among planned predictors"><div class="caption">Correlation among planned predictors.</div></div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Pair</th><th class="num">r</th><th class="num">VIF</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr class="highlight"><td>Event days / shuttle trips</td><td class="num">1.00</td><td class="num">223</td><td>Keep event days</td></tr>
+              <tr><td>Marketing / ad impressions</td><td class="num">0.93</td><td class="num">8–9</td><td>Choose one</td></tr>
+              <tr><td>Published rate / marketing</td><td class="num">0.73</td><td class="num">2.2</td><td>Test with/without</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><p>Preferred predictor sets: <strong>core</strong> (marketing, discount, event days, maintenance) and <strong>core_rate</strong> (+ published rate). <strong>all_planned</strong> is an overfitting check, not the default.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Decision:</strong> drop shuttle trips; do not include marketing and ad impressions together; test published rate separately.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Redundancy and multicollinearity</span></div>
+      <div class="notes"><p><strong>Timing: 0:40.</strong> Event days and shuttle trips have a correlation of 1.00 and VIF around 223. Marketing and ad impressions are 0.93 correlated. A smaller, non-redundant set is more defensible.</p><p>We keep event days, choose one marketing variable, and test published rate with and without.</p><p><strong>Transition:</strong> Now the evaluation design.</p></div>
+    </div>
+  </section>
+
+  <!-- 10 EVALUATION DESIGN -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Evaluation design</div><h2>A fair test: chronology, availability, and rolling origins</h2></div><div class="slide-no">10 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">All models are compared on the same six expanding-window origins, the same 12-step horizon, and the same original-scale metrics. The 2025 check is retrospective.</p>
+      <div class="cols" style="margin-top:14px;">
+        <div class="figure"><img src="figures/13_split_design.png" alt="Rolling forecast origins and 2025 evaluation window"><div class="caption">Six expanding-window origins; 2025 is a retrospective check.</div></div>
+        <div class="stack">
+          <div class="list">
+            <div class="item"><span class="n">01</span><span class="body"><strong>Development:</strong> January 2013 – December 2024.</span></div>
+            <div class="item"><span class="n">02</span><span class="body"><strong>Rolling origins:</strong> 2018-12 to 2023-12; 12-step horizon.</span></div>
+            <div class="item"><span class="n">03</span><span class="body"><strong>Metrics:</strong> RMSE, MAE, MAPE, MASE on room-nights.</span></div>
+            <div class="item"><span class="n">04</span><span class="body"><strong>Information:</strong> planned only; training-only scaling.</span></div>
+            <div class="item"><span class="n">05</span><span class="body"><strong>Caveat:</strong> 2025 was inspected during exploration, so it is not a pristine holdout.</span></div>
+          </div>
+          <div class="note"><p><strong>Model selection uses rolling CV through 2024 — not the 2025 holdout.</strong> The 2025 result is a final check, reported with that caveat.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Discipline:</strong> same folds, same metrics, same information set; no shuffling and no future values.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Same folds · same metrics · same information set</span></div>
+      <div class="notes"><p><strong>Timing: 0:35.</strong> Six expanding-window origins, each 12 months ahead. All models use the same folds and metrics.</p><p>The 2025 check is retrospective: we saw 2025 during exploration, so we do not call it a pristine holdout. Model choice is based on rolling CV through 2024.</p><p><strong>Transition:</strong> First, the simple benchmarks.</p></div>
+    </div>
+  </section>
+
+  <!-- 11 BASELINES -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Baselines</div><h2>Seasonal naive is the wrong benchmark for a growing market</h2></div><div class="slide-no">11 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">A forecast is only useful relative to a simple alternative. Seasonal naive repeats last year and misses growth; ETS updates the level and trend recursively and is the relevant bar.</p>
+      <div class="cols" style="margin-top:14px;">
+        <div class="figure"><img src="figures/15_baseline_rolling_mae.png" alt="Rolling-origin MAE for baseline models"><div class="caption">Rolling-origin 12-step mean absolute error, room-nights.</div></div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Baseline</th><th class="num">CV MAE</th><th class="num">2025 MAPE</th></tr></thead>
+            <tbody>
+              <tr><td>Seasonal naive</td><td class="num">475</td><td class="num">10.2%</td></tr>
+              <tr><td>Naive</td><td class="num">374</td><td class="num">3.8%</td></tr>
+              <tr><td>Drift</td><td class="num">396</td><td class="num">2.9%</td></tr>
+              <tr class="highlight"><td>ETS additive</td><td class="num">249</td><td class="num">3.6%</td></tr>
+              <tr><td>Deterministic trend</td><td class="num">907</td><td class="num">16.2%</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><p><strong>Relevant benchmark: ETS/drift.</strong> A complex model must beat ETS, not seasonal naive. The deterministic trend is the weakest: the average historical slope is too low for 2024–25.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Result:</strong> the series is predictable, but the predictability comes mainly from trend and level persistence.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Baselines establish what “simple” can achieve</span></div>
+      <div class="notes"><p><strong>Timing: 0:40.</strong> Seasonal naive is poor because it repeats last year and misses roughly 10% growth. ETS is the strongest simple model; the deterministic trend is the weakest.</p><p>The practical benchmark is ETS/drift, not seasonal naive.</p><p><strong>Transition:</strong> Now the non-stationary models.</p></div>
+    </div>
+  </section>
+
+  <!-- 12 SARIMA ID -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">SARIMA · identification</div><h2>Differencing is necessary — but the order is an empirical choice</h2></div><div class="slide-no">12 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">ADF and KPSS disagree at the margin, so we use both: the level is non-stationary, first differencing is needed, and seasonal differencing is a candidate rather than an assumption.</p>
+      <div class="cols" style="margin-top:16px;">
+        <table>
+          <thead><tr><th>Series</th><th class="num">ADF p</th><th class="num">KPSS p</th><th>Reading</th></tr></thead>
+          <tbody>
+            <tr><td>Level</td><td class="num">0.999</td><td class="num">0.010</td><td>Non-stationary</td></tr>
+            <tr><td>First difference</td><td class="num">0.313</td><td class="num">0.100</td><td>Borderline</td></tr>
+            <tr><td>Seasonal difference</td><td class="num">0.767</td><td class="num">0.010</td><td>Non-stationary</td></tr>
+            <tr class="highlight"><td>First + seasonal</td><td class="num">0.000</td><td class="num">0.042</td><td>Stationary / borderline</td></tr>
+          </tbody>
+        </table>
+        <div class="stack">
+          <div class="block"><h3>Identification logic</h3><p>Slow decay in the level ACF suggests a unit root; seasonal spikes at lags 12 and 24 suggest seasonal structure. The combined difference looks stationary, but a stable seasonal pattern can be over-differenced.</p></div>
+          <div class="note"><p><strong>Candidate:</strong> airline model (0,1,1)(0,1,1)<sub>12</sub> + drift. <strong>Contrast:</strong> (0,1,1)(1,0,1)<sub>12</sub> with no drift, which has a near-unit seasonal AR.</p></div>
+          <div class="small">AICc is used to screen orders, not to choose across different differencing orders.</div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Decision:</strong> d=1 is the minimum; compare D=0 and D=1 by diagnostics and rolling CV.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Stationarity tests and candidate orders</span></div>
+      <div class="notes"><p><strong>Timing: 0:50.</strong> The level is clearly non-stationary. First differencing removes most persistence; seasonal differencing is defensible but may over-difference because the seasonal pattern is stable.</p><p>We shortlist the airline model with drift and a no-drift AICc-best contrast, then compare them on diagnostics and rolling forecasts.</p><p><strong>Transition:</strong> The diagnostics change the choice.</p></div>
+    </div>
+  </section>
+
+  <!-- 13 SARIMA DIAGNOSTICS -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">SARIMA · diagnostics</div><h2>The AICc winner is not the forecast winner</h2></div><div class="slide-no">13 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">Both candidate models pass autocorrelation diagnostics after burn-in. The difference is the drift term: the AICc-best model has no drift and underforecasts the growth path.</p>
+      <div class="cols" style="margin-top:14px;">
+        <div class="figure tight"><img src="figures/17_sarima_diagnostics.png" alt="SARIMA residual diagnostics"><div class="caption">Airline-with-drift residuals after burn-in: time plot, ACF, distribution.</div></div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Model</th><th class="num">AICc</th><th class="num">2025 MAPE</th><th>Role</th></tr></thead>
+            <tbody>
+              <tr><td>(0,1,1)(1,0,1)<sub>12</sub></td><td class="num">−475</td><td class="num">5.35%</td><td>Contrast</td></tr>
+              <tr class="highlight"><td>Airline + drift</td><td class="num">−445</td><td class="num">2.93%</td><td>Selected pure</td></tr>
+              <tr><td>(1,1,1)(0,1,1)<sub>12</sub> + drift</td><td class="num">−443</td><td class="num">2.74%</td><td>Alternative</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><p>Ljung–Box p-values are 0.63 and 0.79 at lags 12 and 24 after burn-in. Jarque–Bera rejects normality because of a few outlier months — this affects interval calibration more than point forecasts.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Lesson:</strong> AICc is a screening device. Forecast accuracy and stability decide the operational model.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Forecast accuracy beats AICc alone</span></div>
+      <div class="notes"><p><strong>Timing: 0:50.</strong> The AICc-best model has cleaner AICc but no drift; it forecasts 2025 at 5.35% MAPE. The airline model with drift forecasts at 2.93%.</p><p>Residuals pass autocorrelation tests after burn-in but are non-normal because of outliers. This matters for intervals, not the point ranking.</p><p><strong>Transition:</strong> Does adding planned drivers improve on the airline model?</p></div>
+    </div>
+  </section>
+
+  <!-- 14 SARIMAX COEFFICIENTS -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">SARIMAX · coefficients</div><h2>Planned drivers have plausible signs — but they are not causal</h2></div><div class="slide-no">14 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">Standardized coefficients are comparable across variables: a one-standard-deviation change in a predictor is associated with a proportional change in expected bookings.</p>
+      <div class="cols" style="margin-top:14px;">
+        <div class="figure"><img src="figures/19_sarimax_coefficients.png" alt="SARIMAX standardized coefficients"><div class="caption">SARIMAX core_rate coefficients on the standardized log scale.</div></div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Predictor</th><th class="num">Coefficient</th></tr></thead>
+            <tbody>
+              <tr><td>Marketing budget</td><td class="num">+1.6%</td></tr>
+              <tr><td>Planned discount</td><td class="num">+3.1%</td></tr>
+              <tr><td>Event days</td><td class="num">+1.1%</td></tr>
+              <tr><td>Maintenance</td><td class="num">≈ 0</td></tr>
+              <tr><td>Published rate</td><td class="num">+0.4%</td></tr>
+            </tbody>
+          </table>
+          <div class="note warn"><p><strong>Endogeneity warning:</strong> discounts and events are planned around high-demand periods. The positive discount coefficient may reflect reverse causality, not a causal price effect.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Interpretation:</strong> signs are plausible and useful for scenarios; they are not elasticities.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Plans are informative but endogenous</span></div>
+      <div class="notes"><p><strong>Timing: 0:50.</strong> Marketing, discount, event days, and published rate enter positively; maintenance is essentially zero. The coefficients are associations, not causal effects.</p><p>Discounts and events are planned around expected demand, so the positive discount coefficient may be reverse causality.</p><p><strong>Transition:</strong> Do these drivers improve out-of-sample forecasts?</p></div>
+    </div>
+  </section>
+
+  <!-- 15 SARIMAX STABILITY -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">SARIMAX · stability</div><h2>Planned drivers help on average — but not in every fold</h2></div><div class="slide-no">15 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">This is the central external-predictor test: refit at every origin, forecast the next 12 months with the plans known for that window, and compare with the pure airline model.</p>
+      <div class="cols" style="margin-top:14px;">
+        <table>
+          <thead><tr><th>Origin</th><th class="num">Pure SARIMA</th><th class="num">SARIMAX core_rate</th></tr></thead>
+          <tbody>
+            <tr><td>2018-12</td><td class="num">201</td><td class="num">69</td></tr>
+            <tr><td>2019-12</td><td class="num">230</td><td class="num">254</td></tr>
+            <tr><td>2020-12</td><td class="num">125</td><td class="num">98</td></tr>
+            <tr><td>2021-12</td><td class="num">337</td><td class="num">244</td></tr>
+            <tr><td>2022-12</td><td class="num">326</td><td class="num">258</td></tr>
+            <tr><td>2023-12</td><td class="num">159</td><td class="num">203</td></tr>
+            <tr class="total"><td>Mean MAE</td><td class="num">230</td><td class="num">188</td></tr>
+          </tbody>
+        </table>
+        <div class="stack">
+          <div class="kpis">
+            <div class="kpi"><div class="v">4 / 6</div><div class="l">Folds won</div><div class="s">by core_rate vs pure</div></div>
+            <div class="kpi"><div class="v">230 → 188</div><div class="l">Mean MAE</div><div class="s">average improvement</div></div>
+          </div>
+          <div class="note warn"><p>The gain is not uniform. The 2024 fold is worse with planned drivers. We report the loss rather than hiding it.</p></div>
+          <div class="small">A model that wins on average but loses in a recent fold is not automatically the safest operational choice.</div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Decision:</strong> carry both models forward; choose with the parsimony rule and the stability evidence.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Mixed but honest evidence</span></div>
+      <div class="notes"><p><strong>Timing: 0:50.</strong> The exog model wins four folds and loses two. Average MAE improves from 230 to 188, but in 2024 the exog model is worse.</p><p>We keep the pure model as a transparent benchmark and do not claim uniform improvement.</p><p><strong>Transition:</strong> How do we choose the final model?</p></div>
+    </div>
+  </section>
+
+  <!-- 16 FINAL COMPARISON -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Model comparison</div><h2>Final choice: SARIMAX with a small planned-driver set</h2></div><div class="slide-no">16 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">We rank by rolling-origin 12-step MAE, then apply a 1% parsimony rule: if a simpler model is within 1% of the best MAE, choose the simpler model.</p>
+      <div class="cols" style="margin-top:14px;">
+        <div class="figure"><img src="figures/22_all_models_rolling_mae.png" alt="Rolling-origin MAE for all models" style="max-height:320px;object-fit:contain;"><div class="caption">All models on the same six rolling origins; lower is better.</div></div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Model</th><th class="num">CV MAE</th><th class="num">2025 MAPE</th></tr></thead>
+            <tbody>
+              <tr class="highlight"><td><strong>SARIMAX core_rate</strong></td><td class="num"><strong>187.5</strong></td><td class="num"><strong>1.62%</strong></td></tr>
+              <tr><td>SARIMAX all_planned</td><td class="num">186.8</td><td class="num">1.63%</td></tr>
+              <tr><td>SARIMA airline + drift</td><td class="num">229.8</td><td class="num">2.93%</td></tr>
+              <tr><td>ETS additive</td><td class="num">248.8</td><td class="num">3.59%</td></tr>
+              <tr><td>Seasonal naive</td><td class="num">475.0</td><td class="num">10.20%</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><p><strong>1% rule:</strong> all_planned is only 0.4% better than core_rate, but adds two correlated variables. Choose core_rate.</p></div>
+          <div class="small">Selected on rolling CV; 2025 is the retrospective check, not the selection criterion.</div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Final model:</strong> SARIMAX core_rate — marketing, discount, event days, maintenance, published rate.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Final model: SARIMAX core_rate</span></div>
+      <div class="notes"><p><strong>Timing: 0:40.</strong> All_planned has the lowest MAE by 0.7 room-nights, but it adds two correlated variables. The 1% rule selects core_rate.</p><p>The selected model is simpler and nearly identical in accuracy.</p><p><strong>Transition:</strong> Here is what it says for 2025.</p></div>
+    </div>
+  </section>
+
+  <!-- 17 FORECAST -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">The 2025 forecast</div><h2>102,451 room-nights, with widening intervals</h2></div><div class="slide-no">17 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">The forecast follows the seasonal shape and the recent growth level. The annual number is about 1.5% above the eventual 2025 total; the model overforecasts 11 of 12 months.</p>
+      <div class="cols" style="margin-top:14px;">
+        <div class="figure"><img src="figures/24_selected_forecast_2025.png" alt="Selected 2025 forecast with 80 and 95 percent intervals"><div class="caption">SARIMAX core_rate: point forecast, 80% and 95% intervals; black line is the eventual 2025 actual.</div></div>
+        <div class="stack">
+          <div class="kpis">
+            <div class="kpi"><div class="v accent">102,451</div><div class="l">Annual point forecast</div><div class="s">room-nights</div></div>
+            <div class="kpi"><div class="v warn">+1.5%</div><div class="l">vs 2025 actual</div><div class="s">100,897</div></div>
+            <div class="kpi"><div class="v" style="font-size:22px;">98,040–107,148</div><div class="l">80% interval</div><div class="s">sum of monthly bounds</div></div>
+            <div class="kpi"><div class="v" style="font-size:22px;">95,776–109,713</div><div class="l">95% interval</div><div class="s">sum of monthly bounds</div></div>
+          </div>
+          <div class="note warn" style="font-size:12.5px;"><p><strong>Bias check:</strong> overforecasts 11 of 12 months, by up to 3.6%; February is essentially on target. Refresh monthly as actuals arrive.</p></div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Use:</strong> point forecast for planning; interval for capacity buffer; July trough and November–December peak for operations.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Point forecast for planning · interval for capacity buffer</span></div>
+      <div class="notes"><p><strong>Timing: 0:50.</strong> The annual forecast is 102,451, about 1.5% above the eventual 2025 total. It overforecasts 11 of 12 months, so we flag a mild upward bias.</p><p>The intervals widen with horizon. The forecast path peaks in November–December and troughs in July.</p><p><strong>Transition:</strong> What should the company do with it?</p></div>
+    </div>
+  </section>
+
+  <!-- 18 BUSINESS ACTIONS -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Business implications</div><h2>What the company should do with the forecast</h2></div><div class="slide-no">18 / 19</div></div>
+      <div class="rule"></div>
+      <p class="lede">The forecast changes staffing, maintenance, marketing, and rate decisions. Scenario analysis shows which planned levers matter most — with the caveat that the plans are endogenous.</p>
+      <div class="cols" style="margin-top:14px;">
+        <table>
+          <thead><tr><th>Function</th><th>Action</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Staffing</strong></td><td>Peak headcount and training for <strong>Nov–Dec</strong>; leave and non-urgent training in <strong>Jun–Jul</strong>.</td></tr>
+            <tr><td><strong>Maintenance</strong></td><td>Cluster room closures in the <strong>low season</strong>; protect peak revenue.</td></tr>
+            <tr><td><strong>Marketing</strong></td><td>Front-load campaigns before the <strong>Nov–Dec peak</strong>; use scenario ranges for budget approval.</td></tr>
+            <tr><td><strong>Rates &amp; monitoring</strong></td><td>Use the interval for rate fences; <strong>re-forecast monthly</strong> and review if actuals leave the 80% band.</td></tr>
+          </tbody>
+        </table>
+        <div class="stack">
+          <div class="figure"><img src="figures/25_scenarios.png" alt="Scenario impact on 2025 annual room-nights"><div class="caption">Scenario impact vs baseline; discount scenarios are largest.</div></div>
+          <div class="small">Discount ±5 pp ≈ +2.4% / −2.1%; marketing ±10% ≈ ±0.7%; one extra event day ≈ +0.7%; rate ±5% ≈ ±0.2%.</div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Bottom line:</strong> staff to the upper band in peak months, maintain in the trough, and treat scenarios as stress tests, not causal ROI.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Forecast → decisions, not just numbers</span></div>
+      <div class="notes"><p><strong>Timing: 1:00.</strong> Staff for Nov–Dec, maintain in Jun–Jul, front-load marketing before the peak, and use the interval for rate fences. Refresh monthly.</p><p>The discount scenario is the largest, but it is endogenous; treat it as a stress test, not a causal ROI.</p><p><strong>Transition:</strong> Limitations and the bottom line.</p></div>
+    </div>
+  </section>
+
+  <!-- 19 CONCLUSION -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Conclusion</div><h2>Recommendation, limitations, and what would change our mind</h2></div><div class="slide-no">19 / 19</div></div>
+      <div class="rule"></div>
+      <div class="cols" style="margin-top:14px;">
+        <div class="stack">
+          <div class="note"><p><strong>Recommendation:</strong> use the SARIMAX core_rate forecast as the 2025 planning baseline, report 80% and 95% intervals, and refresh monthly as actuals arrive.</p></div>
+          <div class="block"><h3>What would change the recommendation</h3><p>A new structural break · a different under/over-forecast cost ratio · hotel-level data · unstable plan revisions after the forecast origin.</p></div>
+          <div class="kpi"><div class="v accent">187.5</div><div class="l">Rolling CV MAE</div><div class="s">vs 229.8 pure SARIMA · 248.8 ETS</div></div>
+        </div>
+        <div class="stack">
+          <h3 style="font-size:14px;margin-bottom:2px;">Limitations</h3>
+          <div class="list">
+            <div class="item"><span class="n">01</span><span class="body"><strong>Short aggregate series:</strong> 156 months, four hotels combined.</span></div>
+            <div class="item"><span class="n">02</span><span class="body"><strong>Structural break:</strong> 2025 is an extrapolation of the recent regime.</span></div>
+            <div class="item"><span class="n">03</span><span class="body"><strong>Endogenous plans:</strong> coefficients are associations, not causal effects.</span></div>
+            <div class="item"><span class="n">04</span><span class="body"><strong>Observed variables unavailable:</strong> the strongest correlates cannot be used.</span></div>
+            <div class="item"><span class="n">05</span><span class="body"><strong>No external shocks:</strong> no pandemic-style collapse or competitor capacity.</span></div>
+            <div class="item"><span class="n">06</span><span class="body"><strong>Small holdout:</strong> six folds and 12 months give noisy rankings.</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="takeaway"><strong>Bottom line:</strong> a defensible 2025 plan uses planned drivers, respects the trend, and reports uncertainty. Questions welcome.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Questions &amp; appendix</span></div>
+      <div class="notes"><p><strong>Timing: 0:35.</strong> The recommendation is a planning baseline, not a promise. The main risks are the structural break and the endogeneity of the plans.</p><p>If the company has hotel-level data or a clear cost ratio, we would revisit the loss function and the model.</p><p><strong>Close:</strong> Thank you — happy to take questions. Appendix has the full tables and diagnostics.</p></div>
+    </div>
+  </section>
+
+  <!-- A1 MODEL TABLE -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Appendix · model comparison</div><h2>Full rolling-origin results</h2></div><div class="slide-no">Appendix A1</div></div>
+      <div class="rule"></div>
+      <table>
+        <thead><tr><th>Model</th><th class="num">CV MAE</th><th class="num">CV RMSE</th><th class="num">CV MASE</th><th class="num">2024 MAPE</th><th class="num">2025 MAPE</th><th class="num">80% cov.</th><th class="num">95% cov.</th></tr></thead>
+        <tbody>
+          <tr class="highlight"><td>SARIMAX core_rate</td><td class="num">187.5</td><td class="num">204.5</td><td class="num">0.61</td><td class="num">2.69%</td><td class="num">1.62%</td><td class="num">0.69</td><td class="num">0.90</td></tr>
+          <tr><td>SARIMAX all_planned</td><td class="num">186.8</td><td class="num">203.3</td><td class="num">0.61</td><td class="num">2.73%</td><td class="num">1.63%</td><td class="num">0.71</td><td class="num">0.90</td></tr>
+          <tr><td>SARIMAX core</td><td class="num">190.8</td><td class="num">207.5</td><td class="num">0.62</td><td class="num">2.71%</td><td class="num">1.57%</td><td class="num">0.68</td><td class="num">0.89</td></tr>
+          <tr><td>SARIMA airline + drift</td><td class="num">229.8</td><td class="num">272.3</td><td class="num">0.76</td><td class="num">2.07%</td><td class="num">2.93%</td><td class="num">0.92</td><td class="num">1.00</td></tr>
+          <tr><td>SARIMA AICc-best (no drift)</td><td class="num">231.2</td><td class="num">280.0</td><td class="num">0.79</td><td class="num">3.93%</td><td class="num">5.35%</td><td class="num">0.93</td><td class="num">1.00</td></tr>
+          <tr><td>ETS additive</td><td class="num">248.8</td><td class="num">296.9</td><td class="num">0.85</td><td class="num">2.67%</td><td class="num">3.59%</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>Naive</td><td class="num">373.7</td><td class="num">447.1</td><td class="num">1.23</td><td class="num">4.60%</td><td class="num">3.80%</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>Drift</td><td class="num">396.0</td><td class="num">471.8</td><td class="num">1.30</td><td class="num">4.88%</td><td class="num">2.92%</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>Seasonal naive</td><td class="num">475.0</td><td class="num">525.9</td><td class="num">1.57</td><td class="num">9.27%</td><td class="num">10.20%</td><td class="num">—</td><td class="num">—</td></tr>
+          <tr><td>Deterministic trend</td><td class="num">907.4</td><td class="num">938.5</td><td class="num">2.97</td><td class="num">14.46%</td><td class="num">16.24%</td><td class="num">—</td><td class="num">—</td></tr>
+        </tbody>
+      </table>
+      <div class="table-note">CV = six expanding-window 12-step forecasts. 2025 is a retrospective check. Coverage is the fraction of actuals inside the nominal interval across folds.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Appendix A1</span></div>
+      <div class="notes"><p>Use this table if asked for the full ranking. Emphasise that all_planned is only 0.7 room-nights better than core_rate, which is why the parsimony rule selects core_rate.</p></div>
+    </div>
+  </section>
+
+  <!-- A2 DATA DICTIONARY -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Appendix · data dictionary</div><h2>Columns and forecast-time availability</h2></div><div class="slide-no">Appendix A2</div></div>
+      <div class="rule"></div>
+      <div class="cols even">
+        <table>
+          <thead><tr><th>Column</th><th>Known at end-2024?</th></tr></thead>
+          <tbody>
+            <tr><td><code>month</code></td><td>Calendar</td></tr>
+            <tr><td><code>room_nights_booked</code></td><td>Target</td></tr>
+            <tr><td>Marketing budget</td><td>Planned</td></tr>
+            <tr><td>Planned discount</td><td>Planned</td></tr>
+            <tr><td>Event days</td><td>Planned</td></tr>
+            <tr><td>Ad impressions</td><td>Planned</td></tr>
+            <tr><td>Shuttle trips</td><td>Planned</td></tr>
+          </tbody>
+        </table>
+        <table>
+          <thead><tr><th>Column</th><th>Known at end-2024?</th></tr></thead>
+          <tbody>
+            <tr><td>Maintenance room-nights</td><td>Planned</td></tr>
+            <tr><td>Published room rate</td><td>Planned</td></tr>
+            <tr><td>Training hours</td><td>Planned</td></tr>
+            <tr><td>Website sessions</td><td>Observed</td></tr>
+            <tr><td>Visitor arrivals</td><td>Observed</td></tr>
+            <tr><td>Rainfall</td><td>Observed</td></tr>
+            <tr><td>Review score</td><td>Observed</td></tr>
+            <tr><td>Competitor rate</td><td>Observed</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note" style="margin-top:18px;"><p>“Planned” means the value is assumed to be available from plans at the end of 2024. “Observed” means the value is realized during the month and cannot enter a 2025 forecast.</p></div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Appendix A2</span></div>
+      <div class="notes"><p>Use this if asked about the data structure. The key distinction is planned vs observed; it drives the entire modelling strategy.</p></div>
+    </div>
+  </section>
+
+  <!-- A3 DIAGNOSTICS -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Appendix · diagnostics</div><h2>SARIMA identification and residuals</h2></div><div class="slide-no">Appendix A3</div></div>
+      <div class="rule"></div>
+      <div class="cols even">
+        <div class="figure tight"><img src="figures/16_acf_pacf.png" alt="ACF and PACF for levels and differences"><div class="caption">ACF/PACF: log level, first difference, seasonal difference, combined difference.</div></div>
+        <div class="stack">
+          <div class="figure tight"><img src="figures/17_sarima_diagnostics.png" alt="SARIMA residual diagnostics"><div class="caption">Airline-with-drift residuals after burn-in.</div></div>
+          <div class="note"><p>Ljung–Box p-values are 0.63 and 0.79 at lags 12 and 24 after burn-in. Jarque–Bera rejects normality because of a few outlier months; this affects interval calibration, not the point forecast ranking.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Appendix A3</span></div>
+      <div class="notes"><p>If asked about diagnostics: the residuals pass autocorrelation tests after burn-in. Normality fails because of the 2015 and 2021 outliers, so intervals should be interpreted as approximate.</p></div>
+    </div>
+  </section>
+
+  <!-- A4 MONTHLY FORECAST -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Appendix · monthly forecast</div><h2>2025 forecast table with intervals</h2></div><div class="slide-no">Appendix A4</div></div>
+      <div class="rule"></div>
+      <table>
+        <thead><tr><th>Month</th><th class="num">Forecast</th><th class="num">80% low</th><th class="num">80% high</th><th class="num">95% low</th><th class="num">95% high</th></tr></thead>
+        <tbody>
+          <tr><td>Jan 2025</td><td class="num">8,350</td><td class="num">8,226</td><td class="num">8,481</td><td class="num">8,159</td><td class="num">8,550</td></tr>
+          <tr><td>Feb 2025</td><td class="num">8,149</td><td class="num">7,957</td><td class="num">8,351</td><td class="num">7,856</td><td class="num">8,458</td></tr>
+          <tr><td>Mar 2025</td><td class="num">8,284</td><td class="num">8,038</td><td class="num">8,543</td><td class="num">7,909</td><td class="num">8,683</td></tr>
+          <tr><td>Apr 2025</td><td class="num">8,460</td><td class="num">8,166</td><td class="num">8,771</td><td class="num">8,013</td><td class="num">8,939</td></tr>
+          <tr><td>May 2025</td><td class="num">8,462</td><td class="num">8,130</td><td class="num">8,813</td><td class="num">7,958</td><td class="num">9,003</td></tr>
+          <tr><td>Jun 2025</td><td class="num">8,730</td><td class="num">8,353</td><td class="num">9,129</td><td class="num">8,159</td><td class="num">9,347</td></tr>
+          <tr><td>Jul 2025</td><td class="num">8,166</td><td class="num">7,784</td><td class="num">8,572</td><td class="num">7,588</td><td class="num">8,794</td></tr>
+          <tr><td>Aug 2025</td><td class="num">8,097</td><td class="num">7,691</td><td class="num">8,529</td><td class="num">7,484</td><td class="num">8,766</td></tr>
+          <tr><td>Sep 2025</td><td class="num">8,573</td><td class="num">8,117</td><td class="num">9,060</td><td class="num">7,884</td><td class="num">9,327</td></tr>
+          <tr><td>Oct 2025</td><td class="num">8,684</td><td class="num">8,197</td><td class="num">9,206</td><td class="num">7,949</td><td class="num">9,493</td></tr>
+          <tr><td>Nov 2025</td><td class="num">9,121</td><td class="num">8,584</td><td class="num">9,697</td><td class="num">8,312</td><td class="num">10,015</td></tr>
+          <tr><td>Dec 2025</td><td class="num">9,374</td><td class="num">8,798</td><td class="num">9,995</td><td class="num">8,506</td><td class="num">10,338</td></tr>
+          <tr class="total"><td>Annual</td><td class="num">102,451</td><td class="num">98,040</td><td class="num">107,148</td><td class="num">95,776</td><td class="num">109,713</td></tr>
+        </tbody>
+      </table>
+      <div class="table-note">Summing interval bounds is approximate because monthly errors are correlated. The 2025 actual total was 100,897.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Appendix A4</span></div>
+      <div class="notes"><p>Use this table if asked for the month-by-month numbers. The annual forecast is 102,451, about 1.5% above the eventual actual.</p></div>
+    </div>
+  </section>
+
+  <!-- A5 LEAKAGE -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Appendix · leakage demonstration</div><h2>Why the observed variables are not a forecast</h2></div><div class="slide-no">Appendix A5</div></div>
+      <div class="rule"></div>
+      <div class="cols" style="margin-top:18px;">
+        <div class="stack">
+          <div class="kpi"><div class="v warn">0.923</div><div class="l">In-sample R²</div><div class="s">Bookings ~ website sessions, 2013–2024</div></div>
+          <div class="note warn"><p>A simple regression on website sessions explains 92% of the variation. It looks impressive — and it is unusable for 2025, because the 2025 sessions happen during the month.</p></div>
+          <div class="small">The issue is availability, not whether leakage happens to improve a particular backtest.</div>
+        </div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Model</th><th class="num">2025 MAPE</th></tr></thead>
+            <tbody>
+              <tr class="highlight"><td>SARIMAX core_rate (valid)</td><td class="num">1.62%</td></tr>
+              <tr><td>SARIMAX with 2025 observed variables (invalid)</td><td class="num">2.39%</td></tr>
+            </tbody>
+          </table>
+          <div class="note"><p>The invalid model does not even beat the valid one out-of-sample here, because the valid model already captures the trend. The problem is conceptual: the invalid model cannot be implemented at the origin.</p></div>
+        </div>
+      </div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Appendix A5</span></div>
+      <div class="notes"><p>If asked about leakage: the observed-variable model has strong in-sample fit but is not implementable. The valid model already captures most of the trend, so leakage does not necessarily improve the backtest — but it is still invalid.</p></div>
+    </div>
+  </section>
+
+  <!-- A6 SCENARIOS -->
+  <section class="slide">
+    <div class="stage">
+      <div class="slide-head"><div><div class="eyebrow">Appendix · scenarios</div><h2>Scenario impacts on 2025 annual room-nights</h2></div><div class="slide-no">Appendix A6</div></div>
+      <div class="rule"></div>
+      <div class="cols" style="margin-top:14px;">
+        <div class="figure"><img src="figures/25_scenarios.png" alt="Scenario impact on annual room-nights"><div class="caption">Percent change vs baseline, holding other planned levers fixed.</div></div>
+        <table>
+          <thead><tr><th>Scenario</th><th class="num">Annual total</th><th class="num">Change</th></tr></thead>
+          <tbody>
+            <tr><td>Baseline</td><td class="num">102,451</td><td class="num">—</td></tr>
+            <tr><td>Marketing +10%</td><td class="num">103,200</td><td class="num">+0.7%</td></tr>
+            <tr><td>Marketing −10%</td><td class="num">101,707</td><td class="num">−0.7%</td></tr>
+            <tr class="highlight"><td>Discount +5 pp</td><td class="num">104,884</td><td class="num">+2.4%</td></tr>
+            <tr><td>Discount −5 pp</td><td class="num">100,295</td><td class="num">−2.1%</td></tr>
+            <tr><td>Event days +1</td><td class="num">103,157</td><td class="num">+0.7%</td></tr>
+            <tr><td>Rate +5%</td><td class="num">102,613</td><td class="num">+0.2%</td></tr>
+            <tr><td>Rate −5%</td><td class="num">102,289</td><td class="num">−0.2%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="note warn" style="margin-top:12px;"><p>These are conditional associations from a model with endogenous plans. Use them as stress tests, not as guaranteed causal returns.</p></div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Appendix A6</span></div>
+      <div class="notes"><p>If asked about scenarios: discount is the largest lever in the model, but it is endogenous. Marketing, event, and rate effects are smaller. Treat the ranking as directional, not causal.</p></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="hud">
+  <div class="brand">Siem Reap · Hotel Demand</div>
+  <div class="progress"><span id="progress"></span></div>
+  <div class="counter"><span id="current">1</span> / <span id="total">25</span></div>
+  <button id="notesBtn">Notes · S</button>
+  <button id="fullBtn">Full · F</button>
+</div>
+
+<button class="nav-btn prev" id="prevBtn" aria-label="Previous slide">‹</button>
+<button class="nav-btn next" id="nextBtn" aria-label="Next slide">›</button>
+
+<div class="keyboard">← → navigate · S notes · F fullscreen · Print to PDF</div>
+
+<div class="notes-panel" id="notesPanel">
+  <div class="notes-head">Speaker notes · <span id="notesTitle"></span></div>
+  <div class="notes-body" id="notesBody"></div>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  let current = 0;
+  const currentEl = document.getElementById('current');
+  const totalEl = document.getElementById('total');
+  const progress = document.getElementById('progress');
+  const notesPanel = document.getElementById('notesPanel');
+  const notesBody = document.getElementById('notesBody');
+  const notesTitle = document.getElementById('notesTitle');
+  totalEl.textContent = total;
+
+  function resizeDeck(){
+    const scale = Math.min(window.innerWidth / 1280, window.innerHeight / 720) * 0.96;
+    document.documentElement.style.setProperty('--scale', scale.toFixed(4));
+  }
+  function updateNotes(){
+    const slide = slides[current];
+    const notes = slide.querySelector('.notes');
+    notesBody.innerHTML = notes ? notes.innerHTML : '<p>No speaker notes for this slide.</p>';
+    notesTitle.textContent = (current + 1) + ' / ' + total;
+  }
+  function show(index, updateHash = true){
+    current = (index + total) % total;
+    slides.forEach((s, i) => s.classList.toggle('active', i === current));
+    currentEl.textContent = current + 1;
+    progress.style.width = ((current + 1) / total * 100) + '%';
+    updateNotes();
+    if (updateHash) history.replaceState(null, '', '#' + (current + 1));
+  }
+  function next(){ show(current + 1); }
+  function prev(){ show(current - 1); }
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+  document.getElementById('notesBtn').addEventListener('click', () => notesPanel.classList.toggle('open'));
+  document.getElementById('fullBtn').addEventListener('click', () => {
+    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+    else document.exitFullscreen?.();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const key = e.key;
+    if (['ArrowRight','ArrowDown','PageDown',' '].includes(key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft','ArrowUp','PageUp'].includes(key)) { e.preventDefault(); prev(); }
+    else if (key === 'Home') { e.preventDefault(); show(0); }
+    else if (key === 'End') { e.preventDefault(); show(total - 1); }
+    else if (key.toLowerCase() === 's') { e.preventDefault(); notesPanel.classList.toggle('open'); }
+    else if (key.toLowerCase() === 'f') { e.preventDefault(); document.getElementById('fullBtn').click(); }
+    else if (key === 'Escape') { notesPanel.classList.remove('open'); }
+  });
+
+  let touchStartX = null;
+  document.addEventListener('touchstart', (e) => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
+  document.addEventListener('touchend', (e) => {
+    if (touchStartX === null) return;
+    const dx = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(dx) > 50) { dx < 0 ? next() : prev(); }
+    touchStartX = null;
+  }, {passive:true});
+
+  window.addEventListener('resize', resizeDeck);
+  resizeDeck();
+  const hash = parseInt(location.hash.replace('#',''), 10);
+  show(Number.isFinite(hash) && hash >= 1 && hash <= total ? hash - 1 : 0, false);
+</script>
+</body>
+</html>
