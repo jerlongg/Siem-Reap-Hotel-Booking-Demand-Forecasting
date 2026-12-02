@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Forecasting Hotel Demand in Siem Reap — Group 8</title>
+<title>Planning 2025, One Month at a Time — Group 8</title>
 <style>
   :root{
     --paper:#fbfaf7;
@@ -156,94 +156,101 @@
   <section class="slide cover active">
     <div class="stage">
       <div class="eyebrow">Final project · Time series forecasting</div>
-      <h1>Forecasting Hotel<br>Demand in Siem Reap</h1>
-      <p class="cover-sub">Monthly room-night bookings for 2025 · Four hotels · Forecast origin: end-2024</p>
-      <div class="cover-question"><span class="q">The question we answer</span>Which monthly path should the company plan for 2025 — and which information can it legitimately use?</div>
+      <h1>Planning 2025,<br>one month at a time</h1>
+      <p class="cover-sub">A 12-month room-night forecast for four hotels in Siem Reap</p>
+      <div class="cover-question"><span class="q">The question we answer</span>How many room-nights should the company prepare for in each month of 2025?</div>
       <div class="spacer"></div>
       <div class="cover-meta">
-        <div style="display:flex;align-items:center;gap:9px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:10px;font-weight:900;letter-spacing:.04em;">08</span><span><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:900;display:block;">Group 8</span><span class="tiny" style="display:block;margin-top:3px;">30 November 2026 · 15-minute presentation</span></span></div>
-        <div class="tiny" style="text-align:right;">Data: 156 monthly observations, 2013–2025<br>Target: confirmed room-nights booked</div>
+        <div style="display:flex;align-items:center;gap:9px;"><span style="display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border:1px solid var(--accent);background:var(--accent);color:#fff;font-size:10px;font-weight:900;letter-spacing:.04em;">08</span><span><span style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:900;display:block;">Group 8</span><span class="tiny" style="display:block;margin-top:3px;">Time series final project · 15-minute presentation</span></span></div>
+        <div class="tiny" style="text-align:right;">Forecast made: end of 2024<br>Forecast period: January–December 2025<br>Target: confirmed room-night bookings, four hotels combined</div>
       </div>
-      <div class="notes"><p><strong>Timing: 0:15.</strong> Good morning. We are Group 8. The company manages four hotels in Siem Reap and needs a monthly room-night forecast for 2025 to support staffing, maintenance, marketing, and rate decisions.</p><p>Our question is not just “what is the number?” It is “which monthly path can we defend, using information that is actually available at the end of 2024?”</p><p><strong>Transition:</strong> Here is the route through the analysis.</p></div>
+      <div class="notes"><p><strong>Timing: 0:15.</strong> Good morning. We're Group 8. In the next fifteen minutes, we'll show how a company that runs four hotels in Siem Reap can plan 2025 month by month — with a forecast it can defend at the end of 2024.</p><p><strong>Transition:</strong> So what does the company actually need to decide?</p></div>
     </div>
   </section>
 
-  <!-- 2 CONTENTS -->
+  <!-- 2 BUSINESS PROBLEM -->
   <section class="slide">
     <div class="stage">
-      <div class="slide-head"><div><div class="eyebrow">Contents</div><h2>From evidence to a defensible forecast</h2></div><div class="slide-no">02 / 19</div></div>
+      <div class="slide-head"><div><div class="eyebrow">The business problem</div><h2>The company must plan 2025 before demand is known</h2></div><div class="slide-no">02 / 19</div></div>
       <div class="rule"></div>
-      <div class="cols wide-right">
-        <div class="stack">
-          <p class="lede">The deck moves from the business question to the evidence, then to the models, the forecast, and the decisions it supports.</p>
-          <div class="note" style="margin-top:10px;"><p><strong>One narrative:</strong> demand is trend-dominated; the strongest correlations are unavailable at the origin; a small set of planned drivers improves the forecast; the remaining uncertainty is real and should be reported.</p></div>
+      <p class="lede">Across its four hotels in Siem Reap, demand follows a seasonal pattern. But the company must commit staff, rooms, marketing, and prices well before the season begins.</p>
+      <div class="cols" style="margin-top:18px;">
+        <div class="list">
+          <div class="item"><div class="n">01</div><div class="body"><strong>Demand is seasonal.</strong> November–December is the peak; June–July is the trough. A yearly total hides the months that matter.</div></div>
+          <div class="item"><div class="n">02</div><div class="body"><strong>Decisions have long lead times.</strong> Hiring, training, maintenance, campaigns, and published rates are set before the month arrives.</div></div>
+          <div class="item"><div class="n">03</div><div class="body"><strong>Late decisions are expensive to fix.</strong> A room not staffed, maintained, or marketed in time cannot be fully recovered after the month arrives.</div></div>
         </div>
-        <div class="toc">
-          <div class="toc-row"><div class="num">01</div><div class="name">Context and information set</div><div class="pages">3–4</div></div>
-          <div class="toc-row"><div class="num">02</div><div class="name">Evidence from the data</div><div class="pages">5–9</div></div>
-          <div class="toc-row"><div class="num">03</div><div class="name">Evaluation design and baselines</div><div class="pages">10–11</div></div>
-          <div class="toc-row"><div class="num">04</div><div class="name">Non-stationary models</div><div class="pages">12–16</div></div>
-          <div class="toc-row"><div class="num">05</div><div class="name">Forecast and decisions</div><div class="pages">17–19</div></div>
-          <div class="toc-row appendix"><div class="num">A</div><div class="name">Appendix: tables, diagnostics, leakage, scenarios</div><div class="pages">A1–A6</div></div>
+        <div class="stack">
+          <table>
+            <thead><tr><th>Plan too high</th><th>Plan too low</th></tr></thead>
+            <tbody><tr><td>Idle staff<br>Empty rooms<br>Unnecessary discounts</td><td>Overtime<br>Poor service<br>Lost bookings</td></tr></tbody>
+          </table>
+          <div class="note warn"><p><strong>The gap:</strong> the company must decide before it knows.</p></div>
         </div>
       </div>
-      <div class="takeaway"><strong>15 minutes:</strong> the main talk is slides 1–19; appendix slides are for questions.</div>
-      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Contents</span></div>
-      <div class="notes"><p><strong>Timing: 0:15.</strong> This is the route: context, evidence, evaluation, models, and decisions. The appendix holds the full tables and diagnostics for Q&amp;A.</p><p><strong>Transition:</strong> Start with why the forecast matters.</p></div>
+      <div class="takeaway"><strong>The real question:</strong> how many room-nights should the company prepare for in each month of 2025?</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Forecast made at the end of 2024 · horizon: 12 months</span></div>
+      <div class="notes"><p><strong>Timing: 0:40.</strong> Demand in Siem Reap follows a seasonal pattern. November and December are busy; June and July are quiet. But the company's decisions are made well in advance. It hires and trains staff, closes rooms for maintenance, sets marketing budgets, and publishes rates before the season starts. Plan too high, and it pays for idle staff and empty rooms. Plan too low, and it is understaffed and turns business away. It needs to see the shape of the year before it begins.</p><p><strong>Transition:</strong> That gap is what our project fills.</p></div>
     </div>
   </section>
 
-  <!-- 3 BUSINESS PROBLEM -->
+  <!-- 3 WHAT WE FORECAST -->
   <section class="slide">
     <div class="stage">
-      <div class="slide-head"><div><div class="eyebrow">Context</div><h2>A forecast is a plan, not a number</h2></div><div class="slide-no">03 / 19</div></div>
+      <div class="slide-head"><div><div class="eyebrow">Our project</div><h2>What we forecast — and how it helps</h2></div><div class="slide-no">03 / 19</div></div>
       <div class="rule"></div>
-      <p class="lede">Four decisions depend on the monthly path. Each has a different cost of error, so the forecast must be both accurate and transparent about uncertainty.</p>
-      <div class="cols" style="margin-top:22px;">
-        <table>
-          <thead><tr><th>Decision</th><th>What it needs</th><th>Cost of error</th></tr></thead>
-          <tbody>
-            <tr><td><strong>Staffing &amp; training</strong></td><td>Peak headcount, training calendar</td><td>Understaffing, overtime, service quality</td></tr>
-            <tr><td><strong>Maintenance</strong></td><td>Low-season room closures</td><td>Lost room revenue in peak months</td></tr>
-            <tr><td><strong>Marketing</strong></td><td>Budget timing across campaigns</td><td>Wasted spend or missed demand</td></tr>
-            <tr><td><strong>Rate &amp; discount</strong></td><td>Rate fences, planned discounts</td><td>Margin loss or empty rooms</td></tr>
-          </tbody>
-        </table>
+      <p class="lede">For each month from January to December 2025, we forecast the total confirmed room-nights across the four hotels combined.</p>
+      <div class="cols" style="margin-top:16px;">
         <div class="stack">
-          <div class="block"><h3>What a useful forecast must do</h3><p>Beat a simple benchmark, use only information available at the origin, and quantify the uncertainty around the path.</p></div>
-          <div class="block"><h3>Why monthly, not annual</h3><p>An annual total hides the November–December peak and the June–July trough — exactly where staffing and maintenance decisions are made.</p></div>
+          <div class="block"><h3>What is a room-night?</h3><p>One room occupied for one night. We count confirmed bookings — not enquiries, guests, or revenue.</p></div>
+          <div class="kpis" style="margin-top:6px;">
+            <div class="kpi"><div class="v">4</div><div class="l">Hotels combined</div></div>
+            <div class="kpi"><div class="v">12</div><div class="l">Monthly forecasts</div></div>
+            <div class="kpi"><div class="v">2025</div><div class="l">Forecast year</div><div class="s">January–December</div></div>
+            <div class="kpi"><div class="v" style="font-size:24px;">End-2024</div><div class="l">Information cut-off</div><div class="s">No 2025 actuals used</div></div>
+          </div>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th>Decision</th><th>How the forecast helps</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Staffing &amp; training</strong></td><td>Match headcount and training to busy months.</td></tr>
+              <tr><td><strong>Maintenance</strong></td><td>Schedule room closures when demand is low.</td></tr>
+              <tr><td><strong>Marketing</strong></td><td>Spend before the peak, not after it.</td></tr>
+              <tr><td><strong>Rates &amp; discounts</strong></td><td>Set them before the season, with the forecast in hand.</td></tr>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="takeaway"><strong>Output:</strong> a monthly distribution for 2025, not a single annual number.</div>
-      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Forecast origin: end-2024 · horizon: 12 months</span></div>
-      <div class="notes"><p><strong>Timing: 0:40.</strong> Staffing needs peak headcount; maintenance needs low-season closures; marketing needs budget timing; rates need fences. Each decision has a different cost of being wrong.</p><p>The output is a monthly path with intervals, not just an annual total.</p><p><strong>Transition:</strong> But which information can actually be used?</p></div>
+      <div class="takeaway"><strong>One monthly path, four decisions</strong> — and a range around each month, not a single guess.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Monthly room-nights · January–December 2025</span></div>
+      <div class="notes"><p><strong>Timing: 0:40.</strong> For each month from January to December 2025, we forecast the total confirmed room-nights across the four hotels combined. One room-night is one room occupied for one night. We produce twelve monthly forecasts, each with a range that shows the uncertainty. Management can use that path to match staffing and training to busy months, schedule maintenance in quiet months, time marketing before the peak, and set rates and discounts before the season. It's a planning baseline, not a guarantee.</p><p><strong>Transition:</strong> But a forecast is only useful if we can make it before the year starts.</p></div>
     </div>
   </section>
 
-  <!-- 4 INFORMATION SET -->
+  <!-- 4 INFORMATION RULE -->
   <section class="slide">
     <div class="stage">
-      <div class="slide-head"><div><div class="eyebrow">Forecast-time availability</div><h2>What is known at the forecast origin?</h2></div><div class="slide-no">04 / 19</div></div>
+      <div class="slide-head"><div><div class="eyebrow">The information rule</div><h2>Only what is known at the end of 2024</h2></div><div class="slide-no">04 / 19</div></div>
       <div class="rule"></div>
-      <p class="lede">Availability is the first filter. Correlation comes later. A variable that is realized during the month cannot explain a forecast made before the month starts.</p>
-      <div class="cols even" style="margin-top:20px;">
-        <div class="stack">
-          <div class="block"><h3>Known · planned</h3><p>Marketing budget · planned discount · event days · ad impressions · shuttle trips · maintenance · published rate · training hours</p><p class="small" style="margin-top:6px;color:var(--accent);font-weight:750;">Usable in the 2025 forecast</p></div>
-          <div class="block"><h3>Not known · observed</h3><p>Website sessions · visitor arrivals · rainfall · review score · competitor rate</p><p class="small" style="margin-top:6px;color:var(--accent-2);font-weight:750;">Realized during the month</p></div>
+      <p class="lede">At the end of 2024, the company knows its plans. It does not know what will happen during 2025.</p>
+      <div class="cols even" style="margin-top:18px;">
+        <div class="block">
+          <h3>Examples we can use</h3>
+          <p>Marketing budget · planned discount · event calendar · maintenance plan · published room rate</p>
+          <p class="small" style="margin-top:6px;color:var(--accent);font-weight:750;">Known before the year starts.</p>
         </div>
-        <div class="stack">
-          <div class="block"><h3>Target</h3><p>Room-nights booked across the four hotels. This is the object we are forecasting; it is not known at the origin.</p></div>
-          <div class="note warn"><p><strong>The leakage trap:</strong> website sessions correlate 0.975 with bookings, and visitor arrivals 0.925. But both happen during the month. Using 2025 sessions would be a nowcast with the answer — not a forecast.</p></div>
+        <div class="block">
+          <h3>Examples we cannot use</h3>
+          <p>Website sessions · visitor arrivals · competitor rates · rainfall</p>
+          <p class="small" style="margin-top:6px;color:var(--accent-2);font-weight:750;">Only observed during the month.</p>
         </div>
       </div>
-      <div class="timeline">
-        <div><div class="k">2013–2024</div><div class="v">History available for training</div></div>
-        <div><div class="k">End-2024</div><div class="v">Forecast origin; 2025 plans known</div></div>
-        <div><div class="k">2025</div><div class="v">Monthly target; observed indicators unknown</div></div>
-      </div>
-      <div class="takeaway"><strong>Main model:</strong> planned predictors only. Observed indicators stay in the EDA and the leakage appendix.</div>
-      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Only planned variables enter the main model</span></div>
-      <div class="notes"><p><strong>Timing: 1:00.</strong> Eight planned columns are available from plans; five observed columns are realized during the month. The strongest correlations in the data are with observed variables.</p><p>We deliberately exclude them from the main model. Using them would make the backtest look clever while making the forecast impossible to implement.</p><p><strong>Transition:</strong> With that filter in place, what does the data set look like?</p></div>
+      <div class="note warn" style="margin-top:18px;"><p><strong>The tempting mistake:</strong> website sessions track bookings closely. But the 2025 sessions are unknown when the 2025 plan is made. Using them would make the forecast look accurate — and impossible to use.</p></div>
+      <p class="small" style="margin-top:10px;"><strong>We learn from:</strong> 2013–2024. <strong>We forecast:</strong> 2025. The 2025 actuals are used only afterwards, to check the forecast.</p>
+      <div class="takeaway"><strong>The test:</strong> if a number only exists after the month ends, it cannot be an input.</div>
+      <div class="footer"><span>Siem Reap hotel demand · Group 8</span><span>Only end-2024 information enters the forecast</span></div>
+      <div class="notes"><p><strong>Timing: 0:30.</strong> At the end of 2024, the company knows its own plans: budgets, events, maintenance, and rates. It doesn't know what will happen in 2025. Website sessions and visitor arrivals only become known during the month, so they can't be inputs. Using them would look accurate, but it would be cheating: the company would be using information it doesn't have when it makes the plan. So our forecast uses only what's known at the end of 2024. The 2025 actuals are used only afterwards, to check it.</p><p><strong>Handoff:</strong> That's the problem, the forecast, and the rule behind it. Member 2 will now show what the data tell us.</p></div>
     </div>
   </section>
 

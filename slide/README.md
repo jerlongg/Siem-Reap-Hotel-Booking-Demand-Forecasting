@@ -5,6 +5,7 @@
 - `Group_8_Slides.html` — live minimal HTML deck (keyboard navigation + speaker notes)
 - `Group_8_Slides.pdf` — print-ready PDF: 19 main slides + 6 appendix slides = 25 pages
 - `figures/` — charts exported from the notebook
+- `Presentation_Team_Plan.md` — 5-member speaking split, timings, handoffs, appendix ownership
 
 Submission files are already named for Group 8.
 
@@ -26,10 +27,10 @@ The HTML deck includes speaker notes with timings. Press `S` while presenting.
 
 | Slide | Content | Time |
 |---|---|---:|
-| 1 | Cover | 0:15 |
-| 2 | Contents | 0:15 |
-| 3 | A forecast is a plan, not a number | 0:40 |
-| 4 | What is known at the forecast origin | 1:00 |
+| 1 | Planning 2025, one month at a time | 0:15 |
+| 2 | The company must plan 2025 before demand is known | 0:40 |
+| 3 | What we forecast — and how it helps | 0:40 |
+| 4 | Only what is known at the end of 2024 | 0:35 |
 | 5 | Data audit | 0:35 |
 | 6 | Trend and structural break | 0:50 |
 | 7 | Seasonality | 0:40 |
